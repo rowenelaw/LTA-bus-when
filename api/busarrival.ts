@@ -16,16 +16,21 @@ function sendJson(res: ServerResponse, statusCode: number, payload: unknown): vo
 
 function getQueryParam(
   req: ServerlessRequest,
-  key: string
+  ...keys: string[]
 ): string | undefined {
-  if (req.query && key in req.query) {
-    const val = req.query[key];
-    if (typeof val === 'string') return val;
-    if (Array.isArray(val) && typeof val[0] === 'string') return val[0];
+  for (const key of keys) {
+    if (req.query && key in req.query) {
+      const val = req.query[key];
+      if (typeof val === 'string') return val;
+      if (Array.isArray(val) && typeof val[0] === 'string') return val[0];
+    }
   }
   if (req.url) {
     const parsed = new URL(req.url, 'http://localhost');
-    return parsed.searchParams.get(key) ?? undefined;
+    for (const key of keys) {
+      const val = parsed.searchParams.get(key);
+      if (val !== null) return val;
+    }
   }
   return undefined;
 }
@@ -40,8 +45,8 @@ export default async function handler(
     return;
   }
 
-  const rawBusStopCode = getQueryParam(req, 'BusStopCode')?.trim();
-  const rawServiceNo = getQueryParam(req, 'ServiceNo')?.trim();
+  const rawBusStopCode = getQueryParam(req, 'BusStopCode', 'busStopCode')?.trim();
+  const rawServiceNo = getQueryParam(req, 'ServiceNo', 'serviceNo')?.trim();
 
   if (!rawBusStopCode || !/^\d{5}$/.test(rawBusStopCode)) {
     sendJson(res, 400, {

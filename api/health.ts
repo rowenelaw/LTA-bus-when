@@ -15,13 +15,20 @@ export default async function handler(
   req: ServerlessRequest,
   res: ServerResponse
 ): Promise<void> {
-  if (req.method && req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
+  if (req.method && req.method !== 'GET' && req.method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
     sendJson(res, 405, { error: 'Method not allowed. Use GET.' });
     return;
   }
 
   const ltaConfigured = Boolean(process.env.LTA_ACCOUNT_KEY?.trim());
+
+  if (req.method === 'HEAD') {
+    res.statusCode = 200;
+    res.setHeader('Cache-Control', 'no-store');
+    res.end();
+    return;
+  }
 
   sendJson(res, 200, {
     status: 'ok',
