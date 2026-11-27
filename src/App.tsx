@@ -10,7 +10,7 @@ import { useFavourites } from './hooks/useFavourites';
 import { fetchBusArrivals } from './services/busApi';
 import { BusArrivalResponse } from './types/bus';
 
-const AUTO_REFRESH_SECONDS = 15;
+const AUTO_REFRESH_SECONDS = 20;
 const THEME_STORAGE_KEY = 'nextstop_sg_theme';
 
 export default function App() {
@@ -218,7 +218,11 @@ export default function App() {
       <footer className="mx-auto mt-12 max-w-7xl border-t border-slate-200 px-4 py-6 text-xs text-slate-500 sm:px-6 lg:px-8 dark:border-slate-800 dark:text-slate-400">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span>NextStop SG · Singapore Commuter Bus Arrival Tracker</span>
-          <span>Frontend preview mode · Ready for LTA DataMall API integration</span>
+          <span>
+            {arrivalData?.source === 'live'
+              ? 'Connected to LTA DataMall BusArrival v3'
+              : 'Preview timings · Configure LTA_ACCOUNT_KEY for live LTA DataMall v3'}
+          </span>
         </div>
       </footer>
 

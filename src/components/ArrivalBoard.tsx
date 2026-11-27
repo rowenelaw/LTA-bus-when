@@ -168,10 +168,16 @@ export function ArrivalBoard({
               )}
             </div>
 
-            {stop.isCustomFallback && (
-              <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-                Previewing simulated arrival board for custom stop code {stop.busStopCode}. Live LTA DataMall endpoint can be wired in src/services/busApi.ts.
+            {arrivalData.source === 'live' ? (
+              <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                Live feed · LTA DataMall v3 (refreshes every 20s)
               </p>
+            ) : (
+              arrivalData.statusNote && (
+                <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                  {arrivalData.statusNote}
+                </p>
+              )
             )}
           </div>
 
